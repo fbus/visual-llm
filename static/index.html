@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual LLM — Visualiser le fonctionnement d'un LLM</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Tabs -->
+        <nav class="tabs">
+            <button class="tab active" data-tab="tokenization">1. Tokenization &amp; Embedding</button>
+            <button class="tab" data-tab="attention">2. Attention (Layer 1)</button>
+            <button class="tab" data-tab="layers">3. Layers</button>
+            <button class="tab" data-tab="generation">4. Génération</button>
+        </nav>
+
+        <!-- ═══ Étape 1 : Tokenization & Embedding ═══ -->
+        <section id="page-tokenization" class="page active">
+            <div class="page-content">
+                <textarea id="input-text" placeholder="Collez votre texte ici..." rows="3"></textarea>
+
+                <div class="controls-row">
+                    <button id="btn-tokenize" class="btn-primary">Tokeniser</button>
+                    <span id="token-count" class="counter"></span>
+                </div>
+
+                <div id="tokens-display" class="tokens-zone"></div>
+
+                <div id="token-info-panel" class="info-panel hidden">
+                    <div class="info-row">
+                        <span>Token : <strong id="info-token-text"></strong></span>
+                        <span>ID : <strong id="info-token-id"></strong></span>
+                    </div>
+                    <div class="info-row">
+                        <span>Embedding (<span id="info-embed-dim"></span> dim) :</span>
+                    </div>
+                    <canvas id="embedding-heatmap" height="24"></canvas>
+                    <div id="embedding-text-values" class="embedding-text-values"></div>
+                </div>
+
+                <div class="page-footer">
+                    <button class="btn-next" data-next="attention">Étape suivante →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ Étape 2 : Attention (Layer 1) ═══ -->
+        <section id="page-attention" class="page">
+            <div class="page-content attention-layout">
+                <div id="attention-tokens-display" class="tokens-zone readonly"></div>
+
+                <div class="controls-row">
+                    <button id="btn-attention-step" class="btn-primary">▶ Token suivant</button>
+                    <button id="btn-attention-all" class="btn-primary">▶▶ Appliquer tout</button>
+                    <span id="attention-counter" class="counter">Token 0 / 0</span>
+                    <span id="attention-focus" class="focus-indicator"></span>
+                </div>
+
+                <div class="matrix-container">
+                    <canvas id="attention-canvas" width="640" height="640"></canvas>
+                    <div id="attention-tooltip" class="matrix-tooltip hidden"></div>
+                </div>
+
+                <div class="page-footer">
+                    <button class="btn-next" data-next="layers">Étape suivante →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ Étape 3 : Layers ═══ -->
+        <section id="page-layers" class="page">
+            <div class="page-content layers-layout">
+                <div class="layers-left">
+                    <h3>Matrice d'attention</h3>
+                    <div class="matrix-container">
+                        <canvas id="layers-attention-canvas" width="500" height="500"></canvas>
+                        <div id="layers-attention-tooltip" class="matrix-tooltip hidden"></div>
+                    </div>
+                </div>
+                <div class="layers-right">
+                    <div class="layer-status">
+                        <span class="counter" id="layers-counter">Layer actuel : 1 / 6</span>
+                    </div>
+
+                    <div class="layer-action-info" id="layers-last-action"></div>
+
+                    <div class="layers-controls">
+                        <button id="btn-layers-mlp" class="btn-primary">1. Appliquer MLP</button>
+                        <p class="help-text">Transforme les vecteurs de chaque token (feedforward indépendant).</p>
+                    </div>
+
+                    <div class="layers-controls">
+                        <button id="btn-layers-attention" class="btn-primary">2. Recalculer Attention</button>
+                        <p class="help-text">Recalcule la matrice d'attention avec les poids du layer courant.</p>
+                    </div>
+
+                    <hr>
+
+                    <div class="layers-explanation">
+                        <p><em>"Chaque layer est comme un expert qui relit le texte et affine sa compréhension."</em></p>
+                    </div>
+
+                    <div class="page-footer">
+                        <button class="btn-next" data-next="generation">Étape suivante →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ Étape 4 : Génération ═══ -->
+        <section id="page-generation" class="page">
+            <div class="page-content generation-layout">
+                <div class="gen-left">
+                    <h3>Matrice d'attention</h3>
+                    <div class="matrix-container">
+                        <canvas id="gen-attention-canvas" width="500" height="500"></canvas>
+                        <div id="gen-attention-tooltip" class="matrix-tooltip hidden"></div>
+                    </div>
+                </div>
+                <div class="gen-right">
+                    <div class="gen-controls">
+                        <button id="btn-generate-token" class="btn-primary">Générer un token</button>
+                        <button id="btn-generate-all" class="btn-primary">Générer tout</button>
+                    </div>
+
+                    <div id="candidates-panel" class="candidates hidden">
+                        <h4>Candidats :</h4>
+                        <div id="candidates-list"></div>
+                        <div id="chosen-token" class="chosen-info"></div>
+                    </div>
+
+                    <hr>
+
+                    <div class="gen-controls">
+                        <button id="btn-recalculate" class="btn-primary" disabled>Recalculer (KV cache)</button>
+                    </div>
+
+                    <div class="kv-cache-explanation">
+                        <p class="help-text"><em>"En théorie : refaire tous les layers. En pratique : le KV cache réutilise les calculs précédents."</em></p>
+                    </div>
+
+                    <hr>
+
+                    <div class="gen-output">
+                        <h4>Texte généré :</h4>
+                        <div id="generated-text" class="generated-text-box"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/tokenizer-view.js"></script>
+    <script src="/static/js/attention-view.js"></script>
+    <script src="/static/js/layers-view.js"></script>
+    <script src="/static/js/output-view.js"></script>
+</body>
+</html>

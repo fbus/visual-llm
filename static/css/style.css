@@ -1,0 +1,475 @@
+/* ═══════════════════════════════════════════════════════════
+   Visual LLM — Styles
+   ═══════════════════════════════════════════════════════════ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #fafafa;
+    color: #222;
+    overflow: hidden;
+    height: 100vh;
+}
+
+#app {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Tabs ─────────────────────────────────────────────────── */
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    height: 48px;
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+
+.tab {
+    flex: 1;
+    border: none;
+    background: #e0e0e0;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    transition: background 0.2s, color 0.2s;
+    color: #666;
+}
+
+.tab:hover {
+    background: #d0d0d0;
+}
+
+.tab.active {
+    background: #1976d2;
+    color: #fff;
+}
+
+/* ── Pages ────────────────────────────────────────────────── */
+
+.page {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+}
+
+.page.active {
+    display: flex;
+}
+
+.page-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+}
+
+.page-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+/* ── Textarea ─────────────────────────────────────────────── */
+
+#input-text {
+    width: 100%;
+    max-width: 900px;
+    min-height: 80px;
+    max-height: 200px;
+    padding: 12px;
+    font-size: 20px;
+    font-family: inherit;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+}
+
+#input-text:focus {
+    outline: none;
+    border-color: #1976d2;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+
+.btn-primary {
+    background: #1976d2;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #1565c0;
+}
+
+.btn-primary:disabled {
+    background: #90caf9;
+    cursor: not-allowed;
+}
+
+.btn-next {
+    background: transparent;
+    color: #1976d2;
+    border: 2px solid #1976d2;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-next:hover {
+    background: #1976d2;
+    color: #fff;
+}
+
+/* ── Controls Row ─────────────────────────────────────────── */
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.counter {
+    font-size: 15px;
+    color: #555;
+    font-weight: 600;
+}
+
+.focus-indicator {
+    font-size: 18px;
+    font-weight: 700;
+    margin-left: 12px;
+    transition: color 0.3s;
+}
+
+/* ── Tokens Display ───────────────────────────────────────── */
+
+.tokens-zone {
+    max-width: 900px;
+    min-height: 60px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+    line-height: 2.2;
+}
+
+.token-span {
+    display: inline-block;
+    padding: 3px 6px;
+    margin: 2px;
+    border-radius: 4px;
+    font-size: 20px;
+    cursor: default;
+    white-space: pre-wrap;
+    transition: opacity 0.2s;
+    border: 2px solid transparent;
+}
+
+.token-span.cursor-active {
+    border-color: #2196f3;
+    border-width: 3px;
+}
+
+.token-span.grayed {
+    opacity: 0.4;
+}
+
+/* ── Token Info Panel (Embedding) ─────────────────────────── */
+
+.info-panel {
+    max-width: 900px;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.info-panel.hidden {
+    visibility: hidden;
+}
+
+.info-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+#embedding-heatmap {
+    width: 100%;
+    max-width: 870px;
+    border-radius: 4px;
+}
+
+.embedding-text-values {
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 12px;
+    color: #555;
+    line-height: 1.4;
+    max-height: 40px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 4px 0;
+}
+
+/* ── Attention Matrix ─────────────────────────────────────── */
+
+.matrix-container {
+    position: relative;
+    display: inline-block;
+}
+
+#attention-canvas,
+#gen-attention-canvas {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.matrix-tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.matrix-tooltip.hidden {
+    display: none;
+}
+
+.attention-layout {
+    align-items: center;
+}
+
+/* ── Generation Layout ────────────────────────────────────── */
+
+.generation-layout {
+    flex-direction: row !important;
+    gap: 20px;
+}
+
+.gen-left {
+    flex: 0 0 55%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gen-left h3 {
+    font-size: 22px;
+    color: #555;
+    font-weight: 700;
+}
+
+.gen-right {
+    flex: 0 0 43%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    max-height: calc(100vh - 100px);
+}
+
+.gen-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.gen-right hr {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* ── Layers Layout ────────────────────────────────────────── */
+
+.layers-layout {
+    flex-direction: row !important;
+    gap: 20px;
+}
+
+.layers-left {
+    flex: 0 0 55%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.layers-left h3 {
+    font-size: 22px;
+    color: #555;
+    font-weight: 700;
+}
+
+.layers-right {
+    flex: 0 0 43%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    max-height: calc(100vh - 100px);
+}
+
+.layers-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.layers-right hr {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+}
+
+.layer-status {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.layer-action-info {
+    font-size: 16px;
+    color: #1976d2;
+    min-height: 24px;
+    font-weight: 700;
+}
+
+.layers-explanation {
+    color: #555;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.help-text {
+    font-size: 15px;
+    color: #777;
+    margin: 2px 0 0 0;
+}
+
+.kv-cache-explanation {
+    margin: 0;
+}
+
+/* ── Candidates ───────────────────────────────────────────── */
+
+.candidates.hidden {
+    display: none;
+}
+
+.candidates h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #555;
+    font-weight: 700;
+}
+
+.candidate-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.candidate-row.chosen {
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+}
+
+.candidate-text {
+    min-width: 80px;
+    font-weight: 600;
+}
+
+.candidate-prob {
+    min-width: 48px;
+    text-align: right;
+    color: #555;
+}
+
+.candidate-bar {
+    flex: 1;
+    height: 18px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.candidate-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff9800, #f44336);
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+.chosen-info {
+    font-size: 16px;
+    margin-top: 8px;
+    font-weight: 700;
+    color: #2e7d32;
+}
+
+/* ── Generated Text ───────────────────────────────────────── */
+
+.gen-output h4 {
+    font-size: 18px;
+    color: #555;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.generated-text-box {
+    background: #fff9c4;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 80px;
+    max-height: 140px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* ── Utilities ────────────────────────────────────────────── */
+
+.hidden {
+    display: none !important;
+}
+
+.loading::after {
+    content: " ⏳";
+}
