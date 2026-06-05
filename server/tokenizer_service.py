@@ -3,10 +3,8 @@
 import os
 import warnings
 
-# Utiliser le miroir HF si le site principal est bloqué
-os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
-# Supprimer le warning symlinks sur Windows
-os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+# Chemin local vers le tokenizer (offline)
+_TOKENIZER_DIR = os.path.join(os.path.dirname(__file__), "qwen-tokenizer")
 
 warnings.filterwarnings("ignore", message=".*PyTorch was not found.*")
 
@@ -14,7 +12,7 @@ from transformers import AutoTokenizer
 
 _tokenizer = None
 
-MODEL_NAME = "Qwen/Qwen3.5-4B"
+MODEL_NAME = _TOKENIZER_DIR
 
 
 def get_tokenizer():

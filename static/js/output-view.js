@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   Visual LLM — Étape 4 : Génération de la sortie
-   La matrice d'attention grandit à chaque token généré.
+   Visual LLM — Step 4: Output generation
+   The attention matrix grows with each generated token.
    ═══════════════════════════════════════════════════════════ */
 
 const OutputView = (() => {

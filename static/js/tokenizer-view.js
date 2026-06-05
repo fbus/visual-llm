@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   Visual LLM — Étape 1 : Tokenization & Embedding
+   Visual LLM — Step 1: Tokenization & Embedding
    ═══════════════════════════════════════════════════════════ */
 
 const TokenizerView = (() => {
@@ -31,7 +31,7 @@ const TokenizerView = (() => {
             tokenCount().textContent = `${data.tokens.length} tokens`;
         } catch (e) {
             console.error("Tokenization error:", e);
-            tokenCount().textContent = "Erreur !";
+            tokenCount().textContent = "Error!";
         } finally {
             btn().disabled = false;
             btn().classList.remove("loading");

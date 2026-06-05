@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   Visual LLM — Étape 2 : Attention (Layer 1)
-   Matrice dynamique N×N avec masque causal triangulaire.
+   Visual LLM — Step 2: Attention (Layer 1)
+   Dynamic N×N matrix with causal triangular mask.
    ═══════════════════════════════════════════════════════════ */
 
 const AttentionView = (() => {

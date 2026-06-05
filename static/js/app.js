@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
-   Visual LLM — App principale (navigation, état partagé)
+   Visual LLM — Main app (navigation, shared state)
    ═══════════════════════════════════════════════════════════ */
 
 const App = (() => {
-    // État partagé entre les onglets
+    // Shared state between tabs
     const state = {
         tokens: [],           // [{id, text, embedding}]
         matrix: null,         // float[][] N×N (dynamic)
@@ -17,12 +17,12 @@ const App = (() => {
     };
 
     function init() {
-        // Navigation par onglets
+        // Tab navigation
         document.querySelectorAll(".tab").forEach(tab => {
             tab.addEventListener("click", () => switchTab(tab.dataset.tab));
         });
 
-        // Boutons "Étape suivante"
+        // Next step buttons
         document.querySelectorAll(".btn-next").forEach(btn => {
             btn.addEventListener("click", () => switchTab(btn.dataset.next));
         });
@@ -46,7 +46,7 @@ const App = (() => {
         }
     }
 
-    // Utilitaire : hash pour coloration HSL
+    // Utility: hash for HSL coloring
     function toHslAngle(text) {
         let hash = 0;
         for (let i = 0; i < text.length; i++) {
@@ -68,7 +68,7 @@ const App = (() => {
             .replace(/\t/g, "→   ");
     }
 
-    // Heatmap color: blanc → orange → rouge
+    // Heatmap color: white → orange → red
     function heatmapColor(value) {
         const v = Math.max(0, Math.min(1, value));
         if (v < 0.5) {
@@ -86,7 +86,7 @@ const App = (() => {
         }
     }
 
-    // Embedding heatmap: bleu → blanc → rouge
+    // Embedding heatmap: blue → white → red
     function embeddingColor(value) {
         const v = (value + 1) / 2;
         const clamped = Math.max(0, Math.min(1, v));

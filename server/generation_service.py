@@ -1,7 +1,7 @@
-"""Service de génération — production de tokens un par un.
+"""Token generation service — produces tokens one by one.
 
-Le LLM génère un token à la fois. La matrice d'attention grandit
-à chaque token généré (N×N → (N+1)×(N+1)).
+The LLM generates one token at a time. The attention matrix grows
+with each generated token (N×N → (N+1)×(N+1)).
 """
 
 import numpy as np
@@ -10,12 +10,12 @@ from server.attention_service import softmax, compute_attention_row
 
 SEED = 42
 
-# Matrice de projection de sortie (fixe)
+# Output projection matrix (fixed)
 _rng_out = np.random.default_rng(seed=SEED + 500)
 Wout = _rng_out.standard_normal((EMBEDDING_DIM, EMBEDDING_DIM)).astype(np.float32) * 0.1
 
-# Sortie cible pour la démo
-TARGET_OUTPUT = "Ceci est une démo pipo. Bonjour tout le monde!"
+# Target output for demo
+TARGET_OUTPUT = "This is a dummy demo. Hello world!"
 
 
 def generate_token(
@@ -24,10 +24,10 @@ def generate_token(
     step: int,
     tokenizer
 ) -> dict:
-    """Génère le prochain token basé sur la matrice d'attention courante.
+    """Generates the next token based on the current attention matrix.
 
-    Utilise la dernière ligne de la matrice + projection sur le vocabulaire.
-    Biaise vers la sortie cible.
+    Uses the last row of the matrix + projection onto the vocabulary.
+    Biases towards the target output.
 
     Returns:
         {candidates: [{id, text, probability}], chosen: {id, text}}
@@ -36,7 +36,7 @@ def generate_token(
 
     n_context = len(context_token_ids)
 
-    # Tokenize la sortie cible
+    # Tokenize the target output
     target_tokens = tokenize_text(TARGET_OUTPUT)
     target_ids = [t["id"] for t in target_tokens]
 
@@ -47,7 +47,7 @@ def generate_token(
         target_id = tokenizer.eos_token_id or 0
         target_text = "<end>"
 
-    # Candidats alternatifs
+    # Alternative candidates
     rng = np.random.default_rng(seed=SEED + step)
 
     alternative_pool_texts = [
@@ -71,7 +71,7 @@ def generate_token(
     rng.shuffle(alt_candidates)
     alternatives = alt_candidates[:3]
 
-    # Dernière ligne effective de la matrice d'attention
+    # Effective last row of the attention matrix
     last_row_idx = n_context - 1
     last_row = attention_matrix[last_row_idx, :]
 
@@ -91,7 +91,7 @@ def generate_token(
         logits.append(score)
 
     logits = np.array(logits, dtype=np.float32)
-    logits[0] += 2.0  # Biais vers le token cible
+    logits[0] += 2.0  # Bias towards the target token
 
     probs = softmax(logits)
 
@@ -117,11 +117,11 @@ def recalculate_with_new_token(
     token_vectors: np.ndarray,
     new_token_id: int
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Ajoute un token à la matrice d'attention et applique une variation KV cache.
+    """Adds a token to the attention matrix and applies a KV cache variation.
 
-    1. Agrandit la matrice de N×N à (N+1)×(N+1).
-    2. Calcule la nouvelle ligne d'attention pour le nouveau token.
-    3. Applique une variation ±10% sur les valeurs existantes.
+    1. Grows the matrix from N×N to (N+1)×(N+1).
+    2. Computes the new attention row for the new token.
+    3. Applies ±10% variation on existing values.
 
     Returns:
         (new_matrix, new_token_vectors)
@@ -129,21 +129,21 @@ def recalculate_with_new_token(
     old_n = attention_matrix.shape[0]
     new_n = old_n + 1
 
-    # Étendre les vecteurs de tokens
+    # Extend token vectors
     new_embedding = embed(new_token_id)
     new_vectors = np.vstack([token_vectors, new_embedding.reshape(1, -1)])
 
-    # Créer la nouvelle matrice (N+1)×(N+1)
+    # Create new matrix (N+1)×(N+1)
     new_matrix = np.full((new_n, new_n), -1.0, dtype=np.float32)
 
-    # Copier les anciennes valeurs
+    # Copy old values
     for i in range(old_n):
         for j in range(old_n):
             new_matrix[i][j] = attention_matrix[i][j]
-        # La nouvelle colonne pour les anciennes lignes est masquée (-1)
-        # car j=new_n-1 > i pour toutes les anciennes lignes (masque causal)
+        # The new column for old rows is masked (-1)
+        # because j=new_n-1 > i for all old rows (causal mask)
 
-    # Calculer la nouvelle ligne : le nouveau token regarde tous les tokens
+    # Calculate new row: the new token attends to all tokens
     new_row = compute_attention_row(
         [new_vectors[j] for j in range(new_n)],
         new_n - 1
@@ -151,14 +151,14 @@ def recalculate_with_new_token(
     for j in range(len(new_row)):
         new_matrix[new_n - 1][j] = float(new_row[j])
 
-    # Appliquer variation ±10% sur les valeurs existantes (simulation KV cache)
+    # Apply ±10% variation on existing values (simulates KV cache)
     rng = np.random.default_rng(seed=SEED + new_n)
     for i in range(old_n):
         for j in range(old_n):
             if new_matrix[i][j] >= 0:
                 variation = 1.0 + rng.uniform(-0.1, 0.1)
                 new_matrix[i][j] *= variation
-        # Re-normaliser la ligne
+        # Re-normalize the row
         positive_mask = new_matrix[i, :] >= 0
         row_sum = new_matrix[i, positive_mask].sum()
         if row_sum > 1e-8:

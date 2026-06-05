@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   Visual LLM — Étape 3 : Layers (couches du transformer)
-   Recalcul d'attention + MLP par layer, matrice triangulaire.
+   Visual LLM — Step 3: Layers (transformer layers)
+   Attention recalc + MLP per layer, triangular matrix.
    ═══════════════════════════════════════════════════════════ */
 
 const LayersView = (() => {
@@ -35,7 +35,7 @@ const LayersView = (() => {
     function updateCounter() {
         const layer = App.state.currentLayer;
         const total = App.state.totalLayers;
-        layersCounter().textContent = `Layer actuel : ${layer + 1} / ${total}`;
+        layersCounter().textContent = `Current layer: ${layer + 1} / ${total}`;
     }
 
     function updateButtons() {
@@ -43,7 +43,7 @@ const LayersView = (() => {
         btnAttention().disabled = done;
         btnMlp().disabled = done;
         if (done) {
-            lastAction().textContent = "Tous les layers ont été appliqués. Passez à l'étape suivante.";
+            lastAction().textContent = "All layers have been applied. Proceed to the next step.";
         }
     }
 
